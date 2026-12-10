@@ -1,0 +1,404 @@
+---
+title: "Text mining: McKinsey - Mind the Gap (newsletter Gen Z)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 9, fig.height = 6)
+```
+
+# 0. Paquetes y datos
+
+```{r paquetes}
+# install.packages(c("tidyverse","tidytext","textdata","topicmodels","igraph","ggraph"))
+library(tidyverse)
+library(tidytext)
+library(textdata)
+library(topicmodels)
+library(igraph)
+library(ggraph)
+library(lubridate)
+
+# Poné el CSV en la misma carpeta que este Rmd (o ajustá la ruta)
+raw <- read_csv("DATA-T9-mckinsey-mind-the-gap-articles-20251020.csv")
+glimpse(raw)
+```
+
+Columnas: `title`, `date`, `link`, `description` (bajada corta) y `article_text`
+(texto completo de la edición del newsletter). La primera columna sin nombre es
+solo un índice.
+
+## 0.1 Armado del corpus y limpieza del texto
+
+El texto trae "ruido" que no es contenido: el encabezado fijo
+(*Brought to you by...*, *Welcome to the latest edition...*), las firmas
+(*—Alex and Axel*), las fuentes entre corchetes (`[NYT]`, `[WSJ]`), y en varias
+ediciones las oraciones vienen pegadas sin espacio (`2027.Gen Z`), lo que
+rompe la tokenización (el tokenizador trata `text.Gen` como una sola palabra).
+
+```{r corpus}
+limpiar <- function(x) {
+  x %>%
+    str_replace_all("[\u00a0\ufeff]", " ") %>%                 # espacios raros
+    str_replace_all("’", "'") %>%                               # apóstrofe tipográfico
+    str_remove_all("(?m)^Brought to you by.*$") %>%             # encabezado
+    str_remove_all("(?m)^Welcome (back|to the latest edition).*$") %>%
+    str_remove_all("(?m)^—.*$") %>%                             # firmas
+    str_remove_all("\\[[A-Za-z .&']{2,25}\\]") %>%              # fuentes [NYT]
+    str_replace_all("([a-z0-9\\)])([.!?])([A-Z])", "\\1\\2 \\3") %>%  # oraciones pegadas
+    str_remove_all("'s\\b") %>%                                 # posesivos: Gen Z's -> Gen Z
+    str_squish()
+}
+
+corpus <- raw %>%
+  transmute(doc_id = row_number(),
+            titulo = title,
+            fecha  = as_date(date),
+            anio   = year(fecha),
+            # "época" según quién firma el newsletter (ver sección 1.2)
+            epoca = case_when(
+              str_detect(str_sub(article_text, 1, 200), "Alex Panas")  ~ "Panas-Karlsson",
+              str_detect(str_sub(article_text, 1, 200), "Liz Hilton")  ~ "Hilton Segel-Hatami",
+              TRUE ~ "Sin firma"),
+            texto = limpiar(article_text)) %>%
+  distinct(texto, .keep_all = TRUE)    # hay 2 ediciones con texto idéntico
+
+nrow(corpus)
+```
+
+# 1. ¿De qué se trata el corpus? ¿Son comparables los documentos?
+
+## 1.1 Qué es
+
+Cada fila es una edición del newsletter **Mind the Gap** de McKinsey, un resumen
+de lecturas para "Gen Zers y los Z-curious". Cubre marzo de 2022 a octubre de 2025.
+
+```{r descr}
+range(corpus$fecha)
+corpus %>% count(anio)
+corpus %>% select(fecha, titulo) %>% arrange(desc(fecha)) %>% head(10)
+```
+
+```{r tokens}
+tokens <- corpus %>%
+  unnest_tokens(word, texto) %>%
+  filter(!str_detect(word, "^[0-9]+$"))
+
+largo <- tokens %>% count(doc_id, name = "n_palabras") %>%
+  left_join(select(corpus, doc_id, fecha, anio, epoca), by = "doc_id")
+
+summary(largo$n_palabras)
+sd(largo$n_palabras) / mean(largo$n_palabras)   # coeficiente de variación
+
+ggplot(largo, aes(n_palabras)) +
+  geom_histogram(bins = 30, fill = "steelblue") +
+  labs(title = "Largo de las ediciones", x = "Palabras", y = "Ediciones")
+```
+
+## 1.2 Comparabilidad
+
+Hay varios factores a tener en cuenta:
+
+- **Largo:** las ediciones son bastante parecidas en extensión (se puede ver con
+  el coeficiente de variación de arriba), lo que favorece la comparación.
+- **Distintas "épocas" editoriales:** hay ediciones sin firma (2022-mediados 2024),
+  firmadas por Liz Hilton Segel y Homayoun Hatami (dic. 2022-jun. 2024) y por
+  Alex Panas y Axel Karlsson (desde jul. 2024). Además, la frecuencia pasó de
+  semanal a quincenal y luego mensual.
+- **Distinta densidad temporal:** hay 40 ediciones en 2022, 47 en 2023, 40 en 2024 y
+  solo 19 en 2025 (parcial), por lo que las comparaciones por año deben usar
+  proporciones.
+- **Formato heterogéneo:** algunas ediciones son notas temáticas (ej. Gen Z y el
+  auto), otras son recopilaciones de enlaces o ediciones de "lo mejor del verano".
+
+```{r comparab}
+largo %>% group_by(epoca) %>%
+  summarise(n = n(), desde = min(fecha), hasta = max(fecha),
+            mediana_palabras = median(n_palabras))
+
+ggplot(largo, aes(fecha, n_palabras, color = epoca)) +
+  geom_point(alpha = .7) +
+  labs(title = "Largo de cada edición a lo largo del tiempo", x = NULL, y = "Palabras")
+
+# Ediciones más cortas y más largas
+largo %>% left_join(select(corpus, doc_id, titulo), by = "doc_id") %>%
+  arrange(n_palabras) %>% select(titulo, fecha, n_palabras) %>%
+  slice(c(1:4, (n() - 3):n()))
+```
+
+# 2. Aspectos destacados del corpus
+
+## 2.1 Stopwords
+
+```{r stop}
+data("stop_words")
+stop_custom <- tibble(
+  word = c("gen", "z", "zers", "zer", "gen", "zs", "mckinsey", "percent", "mind",
+           "gap", "week", "read", "newsletter", "https", "www", "com", "people",
+           "edition", "latest"),
+  lexicon = "custom")
+stop_all <- bind_rows(stop_words, stop_custom)
+
+tokens_clean <- tokens %>% anti_join(stop_all, by = "word")
+```
+
+> "gen", "z" y "gap" se excluyen porque están en prácticamente todas las
+> ediciones (son el tema del newsletter y no discriminan).
+
+## 2.2 Palabras más frecuentes
+
+```{r freq}
+tokens_clean %>% count(word, sort = TRUE) %>% slice_max(n, n = 25) %>%
+  ggplot(aes(n, reorder(word, n))) + geom_col(fill = "steelblue") +
+  labs(title = "25 palabras más frecuentes", x = "Frecuencia", y = NULL)
+```
+
+## 2.3 tf-idf
+
+```{r tfidf}
+tfidf <- tokens_clean %>% count(doc_id, word) %>% bind_tf_idf(word, doc_id, n)
+
+tfidf %>% group_by(word) %>% summarise(tf_idf = max(tf_idf)) %>%
+  slice_max(tf_idf, n = 20) %>%
+  ggplot(aes(tf_idf, reorder(word, tf_idf))) + geom_col(fill = "darkorange") +
+  labs(title = "Términos con mayor tf-idf", x = "tf-idf", y = NULL)
+
+# Términos distintivos por año (se agrupan las ediciones de cada año)
+tokens_clean %>% count(anio = corpus$anio[match(doc_id, corpus$doc_id)], word) %>%
+  bind_tf_idf(word, anio, n) %>%
+  group_by(anio) %>% slice_max(tf_idf, n = 8, with_ties = FALSE) %>% ungroup() %>%
+  mutate(word = reorder_within(word, tf_idf, anio)) %>%
+  ggplot(aes(tf_idf, word, fill = factor(anio))) +
+  geom_col(show.legend = FALSE) + facet_wrap(~anio, scales = "free_y") +
+  scale_y_reordered() +
+  labs(title = "Términos característicos de cada año", x = "tf-idf", y = NULL)
+```
+
+## 2.4 Evolución temporal de temas clave
+
+```{r temporal}
+claves <- c("ai", "work", "jobs", "climate", "social", "mental", "health")
+
+tokens_clean %>%
+  left_join(select(corpus, doc_id, fecha), by = "doc_id") %>%
+  mutate(trimestre = floor_date(fecha, "quarter")) %>%
+  group_by(trimestre) %>% mutate(total = n()) %>%
+  filter(word %in% claves) %>%
+  count(trimestre, word, total) %>% mutate(prop = n / total) %>%
+  ggplot(aes(trimestre, prop, color = word)) + geom_line() +
+  labs(title = "Peso relativo de palabras clave por trimestre", x = NULL,
+       y = "Proporción de tokens")
+```
+
+# 3. Análisis de sentimiento
+
+## 3.1 Diccionario binario (Bing)
+
+```{r bing}
+bing <- get_sentiments("bing")
+
+sent_bing <- tokens %>% inner_join(bing, by = "word") %>%
+  count(doc_id, sentiment) %>%
+  pivot_wider(names_from = sentiment, values_from = n, values_fill = 0) %>%
+  mutate(neto_rel = (positive - negative) / (positive + negative))
+
+summary(sent_bing$neto_rel)
+
+ggplot(sent_bing, aes(neto_rel)) + geom_histogram(bins = 25, fill = "seagreen") +
+  labs(title = "Sentimiento neto (Bing) por edición", x = "(pos - neg)/(pos + neg)")
+
+tokens %>% inner_join(bing, by = "word") %>%
+  count(word, sentiment, sort = TRUE) %>%
+  group_by(sentiment) %>% slice_max(n, n = 12) %>% ungroup() %>%
+  ggplot(aes(n, reorder(word, n), fill = sentiment)) + geom_col(show.legend = FALSE) +
+  facet_wrap(~sentiment, scales = "free_y") +
+  labs(title = "Palabras que más aportan (Bing)", x = "Frecuencia", y = NULL)
+```
+
+> Revisá si palabras como "gap", "risk", "challenge" o "mental" inclinan el
+> resultado hacia lo negativo, ya que forman parte del vocabulario habitual del
+> tema y no necesariamente expresan tono negativo.
+
+## 3.2 Diccionario graduado (AFINN)
+
+```{r afinn}
+afinn <- get_sentiments("afinn")   # la primera vez pide confirmar la descarga
+
+sent_afinn <- tokens %>% inner_join(afinn, by = "word") %>%
+  group_by(doc_id) %>% summarise(afinn_medio = mean(value), afinn_total = sum(value))
+
+ggplot(sent_afinn, aes(afinn_medio)) + geom_histogram(bins = 25, fill = "purple") +
+  labs(title = "Sentimiento medio (AFINN) por edición", x = "Valor medio")
+
+tokens %>% inner_join(afinn, by = "word") %>%
+  group_by(word) %>% summarise(contrib = sum(value)) %>%
+  slice_max(abs(contrib), n = 20) %>%
+  ggplot(aes(contrib, reorder(word, contrib), fill = contrib > 0)) +
+  geom_col(show.legend = FALSE) +
+  labs(title = "Mayor contribución (AFINN)", x = "valor x frecuencia", y = NULL)
+```
+
+## 3.3 Comparación y evolución
+
+```{r comp-sent}
+comp <- sent_bing %>% inner_join(sent_afinn, by = "doc_id") %>%
+  left_join(select(corpus, doc_id, titulo, fecha, epoca), by = "doc_id")
+
+cor(comp$neto_rel, comp$afinn_medio)
+
+ggplot(comp, aes(neto_rel, afinn_medio)) + geom_point(alpha = .5) +
+  geom_smooth(method = "lm") +
+  labs(title = "Bing vs AFINN", x = "Neto relativo (Bing)", y = "Media AFINN")
+
+comp %>% arrange(afinn_medio) %>% select(titulo, fecha, neto_rel, afinn_medio) %>%
+  slice(c(1:5, (n() - 4):n()))
+
+ggplot(comp, aes(fecha, afinn_medio)) + geom_point(alpha = .4) + geom_smooth() +
+  labs(title = "Sentimiento (AFINN) a lo largo del tiempo", x = NULL, y = "Media AFINN")
+```
+
+# 4. Topic modelling (LDA), k = 10 y k = 15
+
+```{r dtm}
+vocab <- tokens_clean %>% count(word) %>% filter(n >= 5) %>% pull(word)
+
+dtm <- tokens_clean %>% filter(word %in% vocab) %>%
+  count(doc_id, word) %>% cast_dtm(doc_id, word, n)
+dtm
+```
+
+```{r lda}
+lda_10 <- LDA(dtm, k = 10, control = list(seed = 1234))
+lda_15 <- LDA(dtm, k = 15, control = list(seed = 1234))
+```
+
+```{r fun}
+plot_top_terms <- function(modelo, k, n_terms = 8) {
+  tidy(modelo, matrix = "beta") %>%
+    group_by(topic) %>% slice_max(beta, n = n_terms) %>% ungroup() %>%
+    mutate(term = reorder_within(term, beta, topic)) %>%
+    ggplot(aes(beta, term, fill = factor(topic))) +
+    geom_col(show.legend = FALSE) + facet_wrap(~topic, scales = "free", ncol = 5) +
+    scale_y_reordered() +
+    labs(title = paste("Términos principales por tópico (k =", k, ")"), x = "beta", y = NULL)
+}
+```
+
+## 4.1 k = 10
+
+```{r k10, fig.height=7}
+plot_top_terms(lda_10, 10)
+tidy(lda_10, matrix = "gamma") %>% group_by(topic) %>% summarise(gamma = mean(gamma)) %>%
+  ggplot(aes(factor(topic), gamma)) + geom_col(fill = "steelblue") +
+  labs(title = "Prevalencia de tópicos (k = 10)", x = "Tópico", y = "gamma medio")
+```
+
+## 4.2 k = 15
+
+```{r k15, fig.height=9}
+plot_top_terms(lda_15, 15)
+tidy(lda_15, matrix = "gamma") %>% group_by(topic) %>% summarise(gamma = mean(gamma)) %>%
+  ggplot(aes(factor(topic), gamma)) + geom_col(fill = "steelblue") +
+  labs(title = "Prevalencia de tópicos (k = 15)", x = "Tópico", y = "gamma medio")
+```
+
+## 4.3 Comparación
+
+```{r comp-k}
+perplexity(lda_10); perplexity(lda_15)
+
+dom <- function(m) tidy(m, matrix = "gamma") %>%
+  group_by(document) %>% slice_max(gamma, n = 1) %>% ungroup()
+dom(lda_10) %>% count(topic); dom(lda_15) %>% count(topic)
+
+# Tópicos a lo largo del tiempo (k = 10)
+tidy(lda_10, matrix = "gamma") %>%
+  mutate(doc_id = as.integer(document)) %>%
+  left_join(select(corpus, doc_id, anio), by = "doc_id") %>%
+  group_by(anio, topic) %>% summarise(gamma = mean(gamma), .groups = "drop") %>%
+  ggplot(aes(factor(anio), factor(topic), fill = gamma)) + geom_tile() +
+  scale_fill_viridis_c() +
+  labs(title = "Peso medio de cada tópico por año (k = 10)", x = "Año", y = "Tópico")
+```
+
+Etiquetá cada tópico mirando sus términos (ej. "IA y trabajo", "consumo y
+marcas", "salud mental", etc.) y comentá qué tópicos de k = 15 son subdivisiones
+de los de k = 10.
+
+# 5. AVANZADO: redes de bigramas
+
+```{r bigrams}
+bigrams <- corpus %>% select(doc_id, texto) %>%
+  unnest_tokens(bigram, texto, token = "ngrams", n = 2) %>%
+  filter(!is.na(bigram)) %>%
+  separate(bigram, c("w1", "w2"), sep = " ")
+```
+
+## 5.1 Más frecuentes
+
+```{r bi-freq}
+bigram_counts <- bigrams %>%
+  filter(!w1 %in% stop_all$word, !w2 %in% stop_all$word,
+         !str_detect(w1, "[0-9]"), !str_detect(w2, "[0-9]")) %>%
+  count(w1, w2, sort = TRUE)
+
+bigram_counts %>% head(20)
+```
+
+```{r bi-red, fig.height=8}
+set.seed(2025)
+g <- bigram_counts %>% filter(n >= 6) %>% graph_from_data_frame()   # ajustar umbral
+
+ggraph(g, layout = "fr") +
+  geom_edge_link(aes(edge_alpha = n, edge_width = n), edge_colour = "steelblue",
+                 arrow = arrow(type = "closed", length = unit(2, "mm")),
+                 end_cap = circle(3, "mm"), show.legend = FALSE) +
+  geom_node_point(color = "darkblue", size = 3) +
+  geom_node_text(aes(label = name), repel = TRUE, size = 3.5) +
+  theme_void() + labs(title = "Red de bigramas más frecuentes")
+```
+
+## 5.2 Bigramas con negación
+
+```{r neg}
+negaciones <- c("not", "no", "never", "without", "cannot", "neither", "nor")
+
+bigrams_neg <- bigrams %>%
+  filter(w1 %in% negaciones, !w2 %in% stop_words$word)
+
+bigrams_neg %>% count(w1, w2, sort = TRUE) %>% head(20)
+
+# Palabras con carga de sentimiento (AFINN) precedidas por negación
+bigrams_neg %>% inner_join(afinn, by = c("w2" = "word")) %>%
+  count(w1, w2, value, sort = TRUE) %>% mutate(contrib = n * value) %>%
+  slice_max(abs(contrib), n = 15) %>% mutate(par = paste(w1, w2)) %>%
+  ggplot(aes(contrib, reorder(par, contrib), fill = contrib > 0)) +
+  geom_col(show.legend = FALSE) +
+  labs(title = "Palabras con sentimiento precedidas por negación",
+       subtitle = "Su contribución en el análisis de la sección 3 está invertida",
+       x = "n x valor AFINN", y = NULL)
+```
+
+```{r neg-red, fig.height=8}
+set.seed(2025)
+g_neg <- bigrams_neg %>% count(w1, w2) %>% filter(n >= 2) %>%   # ajustar umbral
+  graph_from_data_frame()
+
+ggraph(g_neg, layout = "fr") +
+  geom_edge_link(aes(edge_alpha = n, edge_width = n), edge_colour = "firebrick",
+                 arrow = arrow(type = "closed", length = unit(2, "mm")),
+                 end_cap = circle(3, "mm"), show.legend = FALSE) +
+  geom_node_point(color = "darkred", size = 3) +
+  geom_node_text(aes(label = name), repel = TRUE, size = 3.5) +
+  theme_void() + labs(title = "Red de bigramas con negación (NOT + palabra)")
+```
+
+# Conclusiones
+
+*(Completar: de qué trata el corpus, comparabilidad, tópicos principales, tono
+general y evolución, hallazgos de las redes de bigramas, limitaciones.)*

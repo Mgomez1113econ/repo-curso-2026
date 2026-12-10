@@ -1,0 +1,672 @@
+###Opening a terminal
+mgomez@NE27244 MINGW64 ~/Documents/Curso-E520 (master)
+$ pwd
+/c/Users/mgomez/Documents/Curso-E520
+
+mgomez@NE27244 MINGW64 ~/Documents/Curso-E520 (master)
+$ cd /
+
+mgomez@NE27244 MINGW64 /
+$ pwd
+/
+
+mgomez@NE27244 MINGW64 /
+$ cd home
+bash: cd: home: No such file or directory
+
+mgomez@NE27244 MINGW64 /
+$ cd /c/Users
+
+mgomez@NE27244 MINGW64 /c/Users
+$ pwd
+/c/Users
+
+mgomez@NE27244 MINGW64 /c/Users
+$ cd ..
+
+mgomez@NE27244 MINGW64 /c
+$ pwd
+/c
+
+mgomez@NE27244 MINGW64 /c
+$ cd
+
+mgomez@NE27244 MINGW64 ~
+$ pwd
+/c/Users/mgomez
+
+mgomez@NE27244 MINGW64 ~
+$ cd ../..
+
+mgomez@NE27244 MINGW64 /c
+$ pwd
+/c
+
+mgomez@NE27244 MINGW64 /c
+$ cd
+
+mgomez@NE27244 MINGW64 ~
+$ pwd
+/c/Users/mgomez
+
+mgomez@NE27244 MINGW64 ~
+$ cd ../../etc
+bash: cd: ../../etc: No such file or directory
+
+mgomez@NE27244 MINGW64 ~
+$ cd /etc
+pwd
+/etc
+
+mgomez@NE27244 MINGW64 /etc
+$
+
+
+###Relative and absolute paths
+
+mgomez@NE27244 MINGW64 /etc
+$ cd /
+
+mgomez@NE27244 MINGW64 /
+$ cd etc
+
+mgomez@NE27244 MINGW64 /etc
+$ pwd
+/etc
+
+mgomez@NE27244 MINGW64 /etc
+$ cd
+
+mgomez@NE27244 MINGW64 ~
+$ pwd
+/c/Users/mgomez
+
+mgomez@NE27244 MINGW64 ~
+$ cd etc
+bash: cd: etc: No such file or directory
+
+mgomez@NE27244 MINGW64 ~
+$ cd /etc
+
+mgomez@NE27244 MINGW64 /etc
+$ pwd
+/etc
+
+mgomez@NE27244 MINGW64 /etc
+$ whoami
+mgomez
+
+mgomez@NE27244 MINGW64 /etc
+$ cd /c/Users/mgomez/Desktop
+
+mgomez@NE27244 MINGW64 ~/Desktop
+$ pwd
+/c/Users/mgomez/Desktop
+
+mgomez@NE27244 MINGW64 ~/Desktop
+$ cd ~
+
+mgomez@NE27244 MINGW64 ~
+$ pwd
+/c/Users/mgomez
+
+mgomez@NE27244 MINGW64 ~
+$ cd ~/Desktop
+
+mgomez@NE27244 MINGW64 ~/Desktop
+$ pwd
+/c/Users/mgomez/Desktop
+
+mgomez@NE27244 MINGW64 ~/Desktop
+$ cd /var/log
+bash: cd: /var/log: No such file or directory
+
+mgomez@NE27244 MINGW64 ~/Desktop
+
+mgomez@NE27244 MINGW64 ~
+$ pwd
+/c/Users/mgomez
+
+mgomez@NE27244 MINGW64 ~
+$ cd
+
+mgomez@NE27244 MINGW64 ~
+$ pwd
+/c/Users/mgomez
+
+mgomez@NE27244 MINGW64 ~
+$
+
+######Creating folders and files
+mgomez@NE27244 MINGW64 ~
+$ mkdir /tmp/tutorial
+
+mgomez@NE27244 MINGW64 ~
+$ cd /tmp/tutorial
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ pwd
+/tmp/tutorial
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mkdir dir1 dir2 dir3
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+dir1/  dir2/  dir3/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mkdir -p dir4/dir5/dir6
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+dir1/  dir2/  dir3/  dir4/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cd dir4
+
+mgomez@NE27244 MINGW64 /tmp/tutorial/dir4
+$ ls
+dir5/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial/dir4
+$ cd dir5
+
+mgomez@NE27244 MINGW64 /tmp/tutorial/dir4/dir5
+$ ls
+dir6/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial/dir4/dir5
+$ cd ../..
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mkdir another folder
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+another/  dir1/  dir2/  dir3/  dir4/  folder/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mkdir "folder 1"
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mkdir 'folder 2'
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mkdir folder\ 3
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mkdir "folder 4" "folder 5"
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mkdir -p "folder 6"/"folder 7"
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ another/   dir3/    'folder 1'/  'folder 4'/
+ dir1/      dir4/    'folder 2'/  'folder 5'/
+ dir2/      folder/  'folder 3'/  'folder 6'/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$
+
+#####Creating files using redirection, Cancelling a command y Adding text to a file
+
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cd /tmp/tutorial
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ another/   dir3/    'folder 1'/  'folder 4'/
+ dir1/      dir4/    'folder 2'/  'folder 5'/
+ dir2/      folder/  'folder 3'/  'folder 6'/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls > output.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ another/   dir3/    'folder 1'/  'folder 4'/   output.txt
+ dir1/      dir4/    'folder 2'/  'folder 5'/
+ dir2/      folder/  'folder 3'/  'folder 6'/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cat output.txt
+another/
+dir1/
+dir2/
+dir3/
+dir4/
+folder/
+folder 1/
+folder 2/
+folder 3/
+folder 4/
+folder 5/
+folder 6/
+output.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cat
+ls
+ls
+
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ echo "This is a test"
+This is a test
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ echo "This is a test" > test_1.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ echo "This is a second test" >test_2.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ echo "This is a third test" > test_3.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ another/   dir4/       'folder 3'/   output.txt
+ dir1/      folder/     'folder 4'/   test_1.txt
+ dir2/     'folder 1'/  'folder 5'/   test_2.txt
+ dir3/     'folder 2'/  'folder 6'/   test_3.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$
+
+
+###### Linking text together
+$ cat test_1.txt test_2.txt test_3.txt
+$ cat test_1.txt test_2.txt test_3.txt
+cat test_?.txt
+cat test_*
+cat t*
+cat t* > combined.txt
+cat combined.txt
+cat t* > combined.txt
+cat combined.txt
+cat t* >> combined.txt
+echo "I've appended a line!" >> combined.txt
+cat combined.txt
+cat t* >> combined.txt
+echo "I've appended a line!" >> combined.txt
+cat combined.txt
+less combined.txt
+This is a test
+This is a second test
+This is a third test
+This is a test
+This is a second test
+This is a third test
+This is a test
+This is a second test
+This is a third test
+This is a test
+This is a second test
+This is a third test
+This is a test
+This is a second test
+This is a third test
+This is a test
+This is a second test
+This is a third test
+This is a test
+This is a second test
+This is a third test
+This is a test
+This is a second test
+This is a third test
+This is a test
+This is a second test
+This is a third test
+This is a test
+This is a second test
+This is a third test
+I've appended a line!
+This is a test
+This is a second test
+This is a third test
+I've appended a line!
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$
+#########A note about case
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ echo "Lower case" > a.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ echo "Upper case" > A.TXT
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ echo "Mixed case" > A.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ a.txt          dir2/    'folder 1'/  'folder 5'/   test_2.txt
+ another/       dir3/    'folder 2'/  'folder 6'/   test_3.txt
+ combined.txt   dir4/    'folder 3'/   output.txt
+ dir1/          folder/  'folder 4'/   test_1.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cat a.txt
+Mixed case
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cat A.TXT
+Mixed case
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$
+
+
+#### mOVING AND MANIPULATING FILES
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv combined.txt dir1
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls dir1
+combined.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv dir1/* .
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ a.txt          dir2/    'folder 1'/  'folder 5'/   test_2.txt
+ another/       dir3/    'folder 2'/  'folder 6'/   test_3.txt 
+ combined.txt   dir4/    'folder 3'/   output.txt
+ dir1/          folder/  'folder 4'/   test_1.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv combined.txt test_* dir3 dir2
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ a.txt      dir2/    'folder 1'/  'folder 4'/   output.txt
+ another/   dir4/    'folder 2'/  'folder 5'/
+ dir1/      folder/  'folder 3'/  'folder 6'/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls dir2
+combined.txt  dir3/  test_1.txt  test_2.txt  test_3.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$  mv dir2/ combined.txt dir4/dir5/dir6
+mv: cannot stat 'combined.txt': No such file or directory
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls dir2
+ls: cannot access 'dir2': No such file or directory
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv dir2/combined.txt dir4/dir5/dir6
+mv: cannot stat 'dir2/combined.txt': No such file or directory
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls dir2
+ls: cannot access 'dir2': No such file or directory
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls dir4/dir5/dir6
+dir2/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cp dir4/dir5/dir6/combined.txt .
+cp: cannot stat 'dir4/dir5/dir6/combined.txt': No such file or directory
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls dir4/dir5/dir6
+dir2/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ a.txt      dir4/       'folder 2'/  'folder 5'/
+ another/   folder/     'folder 3'/  'folder 6'/
+ dir1/     'folder 1'/  'folder 4'/   output.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cp combined.txt backup_combined.txt
+cp: cannot stat 'combined.txt': No such file or directory
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ a.txt      dir4/       'folder 2'/  'folder 5'/
+ another/   folder/     'folder 3'/  'folder 6'/
+ dir1/     'folder 1'/  'folder 4'/   output.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ^[[200~mv backup_combined.txt combined_backup.txt~
+bash: $'\E[200~mv': command not found
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv backup_combined.txt combined_backup.txt
+mv: cannot stat 'backup_combined.txt': No such file or directory
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ a.txt      dir4/       'folder 2'/  'folder 5'/
+ another/   folder/     'folder 3'/  'folder 6'/
+ dir1/     'folder 1'/  'folder 4'/   output.txt
+
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv dir4/dir5/dir6/dir2 .
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ a.txt      dir2/    'folder 1'/  'folder 4'/   output.txt
+ another/   dir4/    'folder 2'/  'folder 5'/
+ dir1/      folder/  'folder 3'/  'folder 6'/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls dir2
+combined.txt  dir3/  test_1.txt  test_2.txt  test_3.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv dir2/combined.txt dir4/dir5/dir6
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls dir2
+dir3/  test_1.txt  test_2.txt  test_3.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls dir4/dir5/dir6
+combined.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cp dir4/dir5/dir6/combined.txt .
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls dir4/dir5/dir6
+combined.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ a.txt          dir1/   folder/     'folder 3'/  'folder 6'/
+ another/       dir2/  'folder 1'/  'folder 4'/   output.txt   
+ combined.txt   dir4/  'folder 2'/  'folder 5'/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cp combined.txt backup_combined.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ a.txt                 dir1/    'folder 1'/  'folder 5'/
+ another/              dir2/    'folder 2'/  'folder 6'/       
+ backup_combined.txt   dir4/    'folder 3'/   output.txt       
+ combined.txt          folder/  'folder 4'/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv backup_combined.txt combined_backup.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+ a.txt                 dir1/    'folder 1'/  'folder 5'/
+ another/              dir2/    'folder 2'/  'folder 6'/       
+ combined.txt          dir4/    'folder 3'/   output.txt       
+ combined_backup.txt   folder/  'folder 4'/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv "folder 1" folder_1
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv "folder 2" folder_2
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv "folder 3" folder_3
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv "folder 4" folder_4
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv "folder 5" folder_5
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ mv "folder 6" folder_6
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+a.txt                dir1/    folder_1/  folder_5/
+another/             dir2/    folder_2/  folder_6/
+combined.txt         dir4/    folder_3/  output.txt
+combined_backup.txt  folder/  folder_4/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$
+
+#####Deleting files and folders
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ pwd
+/tmp/tutorial
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ rm dir4/dir5/dir6/combined.txt combined_backup.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ rm folder_*
+rm: cannot remove 'folder_1': Is a directory
+rm: cannot remove 'folder_2': Is a directory
+rm: cannot remove 'folder_3': Is a directory
+rm: cannot remove 'folder_4': Is a directory
+rm: cannot remove 'folder_5': Is a directory
+rm: cannot remove 'folder_6': Is a directory
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ rmdir folder_*
+rmdir: failed to remove 'folder_6': Directory not empty
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+a.txt     combined.txt  dir2/  folder/    output.txt
+another/  dir1/         dir4/  folder_6/
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ rm -r folder_6
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls
+a.txt     combined.txt  dir2/  folder/
+another/  dir1/         dir4/  output.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$
+
+####A bit of plumbing  
+
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ wc -l combined.txt
+11 combined.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls ~ > file_list.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ wc -l file_list.txt
+33 file_list.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ rm file_list.txt
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls ~ | wc -l
+33
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls /etc | wc -l
+26
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls /etc |wc -l
+26
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ ls /etc | less
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cat combined.txt | uniq | wc -l
+11
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ cat combined.txt | uniq | less
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ uniq --help
+Usage: uniq [OPTION]... [INPUT [OUTPUT]]
+Filter adjacent matching lines from INPUT (or standard input),
+writing to OUTPUT (or standard output).
+
+With no options, matching lines are merged to the first occurrence.
+
+Mandatory arguments to long options are mandatory for short options too.
+  -c, --count           prefix lines by the number of occurrences
+  -d, --repeated        only print duplicate lines, one for each group
+  -D                    print all duplicate lines
+      --all-repeated[=METHOD]  like -D, but allow separating groups
+                                 with an empty line;
+                                 METHOD={none(default),prepend,separate}
+  -f, --skip-fields=N   avoid comparing the first N fields     
+      --group[=METHOD]  show all items, separating groups with an empty line;
+                          METHOD={separate(default),prepend,append,both}
+  -i, --ignore-case     ignore differences in case when comparing
+  -s, --skip-chars=N    avoid comparing the first N characters 
+  -u, --unique          only print unique lines
+  -z, --zero-terminated     line delimiter is NUL, not newline 
+  -w, --check-chars=N   compare no more than N characters in lines
+      --help     display this help and exit
+      --version  output version information and exit
+
+A field is a run of blanks (usually spaces and/or TABs), then non-blank
+characters.  Fields are skipped before chars.
+
+Note: 'uniq' does not detect repeated lines unless they are adjacent.
+You may want to sort the input first, or use 'sort -u' without 'uniq'.
+
+GNU coreutils online help: <https://www.gnu.org/software/coreutils/>
+Report any translation bugs to <https://translationproject.org/team/>
+Full documentation <https://www.gnu.org/software/coreutils/uniq>
+or available locally via: info '(coreutils) uniq invocation'   
+
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ sort combined.txt | less
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$ sort combined.txt | uniq | wc -l
+4
+
+mgomez@NE27244 MINGW64 /tmp/tutorial
+$
+
+
+
